@@ -17,6 +17,7 @@ const MASS_2 = 10;
 const GRAVITY = 9.81;
 const TIME_SCALE = 18.0;
 const DAMPING = 0.0001;
+const VIEWPORT_PADDING = 24;
 
 const STAR_DENSITY = 0.00016;
 
@@ -50,16 +51,27 @@ function resizeCanvas() {
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  originX = width * 0.5;
-  originY = height * 0.22;
-
   const minSide = Math.min(width, height);
-  arm1Length = Math.max(70, minSide * ARM_1_LENGTH_RATIO);
-  arm2Length = Math.max(70, minSide * ARM_2_LENGTH_RATIO);
   rodWidth = Math.max(1.2, Math.min(2.4, minSide * 0.003));
   trailWidth = Math.max(1, Math.min(2, minSide * 0.0024));
   bob1Radius = Math.max(4, Math.min(8, minSide * 0.01));
   bob2Radius = Math.max(5, Math.min(11, minSide * 0.013));
+
+  const effectivePadding = Math.max(VIEWPORT_PADDING, bob2Radius + 2);
+  const maxArmByViewport =
+    (height - 2 * effectivePadding) / (2 * (ARM_1_LENGTH_RATIO + ARM_2_LENGTH_RATIO));
+  const scaleBase = Math.max(0, Math.min(minSide, maxArmByViewport));
+
+  arm1Length = scaleBase * ARM_1_LENGTH_RATIO;
+  arm2Length = scaleBase * ARM_2_LENGTH_RATIO;
+
+  const totalReach = arm1Length + arm2Length;
+  originX = width * 0.5;
+  originY = Math.min(
+    height - effectivePadding - totalReach,
+    Math.max(effectivePadding + totalReach, height * 0.5),
+  );
+
   starCount = Math.max(80, Math.round(width * height * STAR_DENSITY));
 
   for (const pendulum of pendulums) {
